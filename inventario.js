@@ -21,7 +21,6 @@ function crearFila(nombre = '', cantidad = '', precio = '') {
 // Numera las filas, calcula cada total, suma todo y guarda en el navegador
 function calcular() {
   let total = 0;
-  const datos = [];
 
   [...cuerpo.rows].forEach((tr, i) => {
     const [nombre, cantidad, precio] = [...tr.querySelectorAll('input')].map(x => x.value);
@@ -30,22 +29,34 @@ function calcular() {
     tr.cells[0].textContent = i + 1;
     tr.cells[4].textContent = '$' + subtotal.toFixed(2);
     total += subtotal;
-    datos.push({ nombre, cantidad, precio });
+
+    localStorage.setItem('nombre' + i, nombre);
+    localStorage.setItem('cantidad' + i, cantidad);
+    localStorage.setItem('precio' + i, precio);
   });
 
   suma.textContent = '$' + total.toFixed(2);
-  localStorage.setItem('inventario-tabla', JSON.stringify(datos));
+  localStorage.setItem('filas', cuerpo.rows.length);
 }
 
 // Datos guardados; si no hay, se cargan unos de ejemplo
-const guardado = JSON.parse(localStorage.getItem('inventario-tabla')) || [
-  { nombre: 'Arroz 1 kg', cantidad: 20, precio: 28 },
-  { nombre: 'Frijol 1 kg', cantidad: 15, precio: 36.5 },
-  { nombre: 'Azucar 1 kg', cantidad: 4, precio: 30 },
-  { nombre: 'Aceite 1 L', cantidad: 12, precio: 42 },
-  { nombre: 'Leche 1 L', cantidad: 3, precio: 27 }
-];
-guardado.forEach(d => cuerpo.append(crearFila(d.nombre, d.cantidad, d.precio)));
+const filas = localStorage.getItem('filas');
+
+if (filas === null) {
+  cuerpo.append(crearFila('Arroz 1 kg', 20, 28));
+  cuerpo.append(crearFila('Frijol 1 kg', 15, 36.5));
+  cuerpo.append(crearFila('Azucar 1 kg', 4, 30));
+  cuerpo.append(crearFila('Aceite 1 L', 12, 42));
+  cuerpo.append(crearFila('Leche 1 L', 3, 27));
+} else {
+  for (let i = 0; i < filas; i++) {
+    cuerpo.append(crearFila(
+      localStorage.getItem('nombre' + i),
+      localStorage.getItem('cantidad' + i),
+      localStorage.getItem('precio' + i)
+    ));
+  }
+}
 calcular();
 
 // Al escribir en una celda se recalcula todo
@@ -59,7 +70,7 @@ cuerpo.addEventListener('click', e => {
   }
 });
 
-// Boton + Agregar fila
+// Boton + Agrega una fila
 document.querySelector('#agregar').addEventListener('click', () => {
   const fila = crearFila();
   cuerpo.append(fila);
